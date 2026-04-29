@@ -9,8 +9,8 @@ Status: **private preview** — the repos are private until the maintainers flip
 | Package | Form | Status | Purpose |
 |---------|------|--------|---------|
 | [`@cliwant/mcp-memory-tiers`](packages/mcp-memory-tiers) | MCP + Skill | ✅ v0.1 | Three-tier persistent memory (digest / working_set / long_term vector). |
-| `@cliwant/mcp-llm-gateway` | MCP + Skill | 🚧 design | Vendor-agnostic LLM gateway with fallback chain (Anthropic / OpenAI / OpenRouter / Gemini). |
-| `@cliwant/mcp-approval-queue` | MCP + Skill | 🚧 design | Human-in-the-loop approval queue for tool-using agents. |
+| [`@cliwant/mcp-llm-gateway`](packages/mcp-llm-gateway) | MCP + Skill | ✅ v0.1 | Vendor-agnostic LLM gateway (Anthropic / OpenRouter / OpenAI / CLI) with credit-balance-aware fallback chain. |
+| [`@cliwant/mcp-approval-queue`](packages/mcp-approval-queue) | MCP + Skill | ✅ v0.1 | Human-in-the-loop approval queue for tool-using agents (queue / approve / modify / wait). |
 
 Each package has independent value — you can install one without the others.
 

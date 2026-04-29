@@ -1,0 +1,65 @@
+{
+  "name": "@cliwant/mcp-llm-gateway",
+  "version": "0.1.0",
+  "description": "Vendor-agnostic LLM gateway exposed as a Model Context Protocol server. One key, all providers (Anthropic / OpenAI / OpenRouter), with a transparent fallback chain so a credit lapse or rate-limit doesn't gate your agent.",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mcp-llm-gateway": "./bin/mcp-llm-gateway.mjs"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "README.ko.md",
+    "README.ja.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "start": "node bin/mcp-llm-gateway.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "llm",
+    "gateway",
+    "anthropic",
+    "openai",
+    "openrouter",
+    "claude",
+    "gpt",
+    "fallback",
+    "agent"
+  ],
+  "homepage": "https://github.com/cliwant/agent-tools",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cliwant/agent-tools.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

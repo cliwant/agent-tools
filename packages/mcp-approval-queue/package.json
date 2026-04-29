@@ -1,0 +1,70 @@
+{
+  "name": "@cliwant/mcp-approval-queue",
+  "version": "0.1.0",
+  "description": "Human-in-the-loop approval queue for tool-using agents — exposed as a Model Context Protocol server. Agents enqueue actions; humans review, approve, reject, or modify them. Drop-in compatible with Claude, Codex, Gemini, Cursor, Cline.",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mcp-approval-queue": "./bin/mcp-approval-queue.mjs"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "README.ko.md",
+    "README.ja.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "start": "node bin/mcp-approval-queue.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "better-sqlite3": "^11.3.0",
+    "zod": "^3.23.8"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.7.0",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "approval",
+    "human-in-the-loop",
+    "agent",
+    "claude",
+    "openai",
+    "gemini",
+    "codex",
+    "review",
+    "queue"
+  ],
+  "homepage": "https://github.com/cliwant/agent-tools",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cliwant/agent-tools.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
