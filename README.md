@@ -1,16 +1,16 @@
-# grindworks
+# cliwant/agent-tools
 
 Open-source primitives for AI-native applications. Each package is shipped as both an **MCP server** and a **Claude Code skill**, so you can wire it into Claude / Codex / Gemini / Cursor / Cline with one line of config.
 
-Status: **private preview** — the repos are private until the maintainer flips them public. If you got a link, please don't share it yet.
+Status: **private preview** — the repos are private until the maintainers flips them public. If you got a link, please don't share it yet.
 
 ## Packages
 
 | Package | Form | Status | Purpose |
 |---------|------|--------|---------|
-| [`@grindworks/mcp-memory-tiers`](packages/mcp-memory-tiers) | MCP + Skill | ✅ v0.1 | Three-tier persistent memory (digest / working_set / long_term vector). |
-| `@grindworks/mcp-llm-gateway` | MCP + Skill | 🚧 design | Vendor-agnostic LLM gateway with fallback chain (Anthropic / OpenAI / OpenRouter / Gemini). |
-| `@grindworks/mcp-approval-queue` | MCP + Skill | 🚧 design | Human-in-the-loop approval queue for tool-using agents. |
+| [`@cliwant/mcp-memory-tiers`](packages/mcp-memory-tiers) | MCP + Skill | ✅ v0.1 | Three-tier persistent memory (digest / working_set / long_term vector). |
+| `@cliwant/mcp-llm-gateway` | MCP + Skill | 🚧 design | Vendor-agnostic LLM gateway with fallback chain (Anthropic / OpenAI / OpenRouter / Gemini). |
+| `@cliwant/mcp-approval-queue` | MCP + Skill | 🚧 design | Human-in-the-loop approval queue for tool-using agents. |
 
 Each package has independent value — you can install one without the others.
 
@@ -18,7 +18,7 @@ Each package has independent value — you can install one without the others.
 
 ```bash
 # 1. Install the package globally (or run via npx)
-npm install -g @grindworks/mcp-memory-tiers
+npm install -g @cliwant/mcp-memory-tiers
 
 # 2. Add it to your MCP host's config
 #    (see ./packages/mcp-memory-tiers/README.md for per-host snippets)
@@ -39,15 +39,15 @@ See [`docs/install.md`](docs/install.md) for the per-platform install walkthroug
 ## Layout
 
 ```
-grindworks-oss/
+agent-tools/
 ├── packages/
 │   ├── mcp-memory-tiers/   ← shipped MCP + Skill, v0.1
 │   ├── mcp-llm-gateway/    ← stub
 │   └── mcp-approval-queue/ ← stub
 ├── skills/
-│   ├── grindworks-memory-tiers/    SKILL.md
-│   ├── grindworks-llm-gateway/     SKILL.md (stub)
-│   └── grindworks-approval-queue/  SKILL.md (stub)
+│   ├── cliwant-memory-tiers/    SKILL.md
+│   ├── cliwant-llm-gateway/     SKILL.md (stub)
+│   └── cliwant-approval-queue/  SKILL.md (stub)
 ├── docs/
 │   ├── install.md
 │   └── architecture.md
@@ -70,4 +70,4 @@ MIT for every package. See each package's `LICENSE` file.
 
 ## Maintainer
 
-[seungdo-keum](https://github.com/seungdo-keum) — currently working on the [Practiq](https://practiq.dev) AI-native workspace for boutique professional services firms. grindworks is the OSS substrate of the same primitives.
+[seungdo-keum](https://github.com/seungdo-keum) — currently working on the [Practiq](https://practiq.dev) AI-native workspace for boutique professional services firms. This monorepo is the OSS substrate of the same primitives.

@@ -1,4 +1,4 @@
-# @grindworks/mcp-llm-gateway
+# @cliwant/mcp-llm-gateway
 
 > 🚧 **Status: design draft** — schema locked, implementation pending.
 >
@@ -37,9 +37,9 @@ Three reasons surfaced during the build of [Practiq](https://practiq.dev):
 
 ## Status
 
-Scheduled for implementation after `@grindworks/mcp-memory-tiers` reaches v0.2 (vector path complete on both stores). The design here matches the production-tested fallback chain in `practiq.dev`'s `src/lib/claude/provider.ts` — porting that file is the bulk of the work.
+Scheduled for implementation after `@cliwant/mcp-memory-tiers` reaches v0.2 (vector path complete on both stores). The design here matches the production-tested fallback chain in `practiq.dev`'s `src/lib/claude/provider.ts` — porting that file is the bulk of the work.
 
-[Subscribe to the changelog](https://github.com/seungdo-keum/grindworks-mcp-llm-gateway/releases) to get notified when v0.1 ships.
+[Subscribe to the changelog](https://github.com/cliwant/agent-tools/releases) to get notified when v0.1 ships.
 
 ## License
 

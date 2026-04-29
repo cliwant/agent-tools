@@ -1,5 +1,5 @@
 /**
- * @grindworks/mcp-memory-tiers
+ * @cliwant/mcp-memory-tiers
  *
  * Public entry point. The package exports two surfaces:
  *
@@ -19,7 +19,7 @@
  *                 is a no-op that falls back to keyword search, so the
  *                 server runs zero-config out of the box.
  *   - Storage:    pluggable Store interface; ships with a SQLite-
- *                 backed default (~/.grindworks/memory.db) and a
+ *                 backed default (~/.cliwant/memory.db) and a
  *                 first-class Postgres+pgvector adapter for teams
  *                 graduating from the local default.
  */

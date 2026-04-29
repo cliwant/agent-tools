@@ -9,7 +9,7 @@ describe("SqliteStore — three-tier behavior", () => {
   let store: SqliteStore;
 
   beforeEach(async () => {
-    tmpDir = mkdtempSync(join(tmpdir(), "grindworks-memory-test-"));
+    tmpDir = mkdtempSync(join(tmpdir(), "cliwant-memory-test-"));
     store = new SqliteStore({ filePath: join(tmpDir, "memory.db") });
     await store.initialize();
   });

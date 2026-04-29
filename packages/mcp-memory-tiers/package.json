@@ -1,5 +1,5 @@
 {
-  "name": "@grindworks/mcp-memory-tiers",
+  "name": "@cliwant/mcp-memory-tiers",
   "version": "0.1.0",
   "description": "Three-tier persistent memory (digest / working-set / vector) for any LLM agent — exposed as a Model Context Protocol server. Works with Claude, GPT, Gemini, Codex.",
   "license": "MIT",
@@ -57,10 +57,10 @@
     "rag",
     "vector-store"
   ],
-  "homepage": "https://github.com/seungdo-keum/grindworks-mcp-memory-tiers",
+  "homepage": "https://github.com/cliwant/agent-tools",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/seungdo-keum/grindworks-mcp-memory-tiers.git"
+    "url": "git+https://github.com/cliwant/agent-tools.git"
   },
   "publishConfig": {
     "access": "public"

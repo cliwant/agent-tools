@@ -1,4 +1,4 @@
-# Install — grindworks MCP servers
+# Install — cliwant MCP servers
 
 Cross-platform install walkthrough. Verified on macOS (Apple Silicon + Intel), Windows 11 (incl. Snapdragon ARM64), and Ubuntu 22.04+.
 
@@ -56,10 +56,10 @@ sudo apt-get install -y nodejs
 
 ```bash
 # Globally (preferred when you'll use it from multiple hosts)
-npm install -g @grindworks/mcp-memory-tiers
+npm install -g @cliwant/mcp-memory-tiers
 
 # Or run-once via npx (the host can launch it without a global install)
-npx -y @grindworks/mcp-memory-tiers --help
+npx -y @cliwant/mcp-memory-tiers --help
 ```
 
 Verify the binary is on PATH:
@@ -92,9 +92,9 @@ Config file:
   "mcpServers": {
     "memory-tiers": {
       "command": "npx",
-      "args": ["-y", "@grindworks/mcp-memory-tiers"],
+      "args": ["-y", "@cliwant/mcp-memory-tiers"],
       "env": {
-        "GRINDWORKS_EMBEDDING": "openai",
+        "CLIWANT_EMBEDDING": "openai",
         "OPENAI_API_KEY": "sk-..."
       }
     }
@@ -113,8 +113,8 @@ Config file: `~/.codex/config.toml`
 ```toml
 [mcp_servers.memory-tiers]
 command = "npx"
-args    = ["-y", "@grindworks/mcp-memory-tiers"]
-env     = { GRINDWORKS_EMBEDDING = "openai", OPENAI_API_KEY = "sk-..." }
+args    = ["-y", "@cliwant/mcp-memory-tiers"]
+env     = { CLIWANT_EMBEDDING = "openai", OPENAI_API_KEY = "sk-..." }
 ```
 
 Restart Codex CLI; the tools become available via the `@memory-tiers/*` namespace.
@@ -128,7 +128,7 @@ Config file: `~/.gemini/settings.json`
   "mcpServers": {
     "memory-tiers": {
       "command": "npx",
-      "args": ["-y", "@grindworks/mcp-memory-tiers"]
+      "args": ["-y", "@cliwant/mcp-memory-tiers"]
     }
   }
 }
@@ -140,7 +140,7 @@ Open Cursor → **Settings** → **MCP** → **+ Add New MCP Server**:
 
 - **Type**: stdio
 - **Command**: `npx`
-- **Args**: `-y @grindworks/mcp-memory-tiers`
+- **Args**: `-y @cliwant/mcp-memory-tiers`
 
 Click **Save**. The MCP icon in the chat input shows the connected server.
 
@@ -152,7 +152,7 @@ Open the Cline panel → **Configure MCP Servers**. Add:
 {
   "memory-tiers": {
     "command": "npx",
-    "args": ["-y", "@grindworks/mcp-memory-tiers"],
+    "args": ["-y", "@cliwant/mcp-memory-tiers"],
     "disabled": false
   }
 }
@@ -168,7 +168,7 @@ Open the Cline panel → **Configure MCP Servers**. Add:
     {
       "name": "memory-tiers",
       "command": "npx",
-      "args": ["-y", "@grindworks/mcp-memory-tiers"]
+      "args": ["-y", "@cliwant/mcp-memory-tiers"]
     }
   ]
 }
@@ -200,7 +200,7 @@ If the tool calls fail, check the host's MCP server logs:
 
 ## 5. (Optional) Switch from SQLite to Postgres
 
-The default storage is `~/.grindworks/memory.db`, a single-process SQLite file. For multi-host or larger corpora (>10K entries / topic), point at Postgres + pgvector:
+The default storage is `~/.cliwant/memory.db`, a single-process SQLite file. For multi-host or larger corpora (>10K entries / topic), point at Postgres + pgvector:
 
 ```bash
 npm install pg               # only needed for postgres mode
@@ -210,14 +210,14 @@ Update the env block in your host config:
 
 ```json
 "env": {
-  "GRINDWORKS_STORE": "postgres",
+  "CLIWANT_STORE": "postgres",
   "DATABASE_URL": "postgresql://user:pw@host:5432/dbname",
-  "GRINDWORKS_EMBEDDING": "openai",
+  "CLIWANT_EMBEDDING": "openai",
   "OPENAI_API_KEY": "sk-..."
 }
 ```
 
-The server creates its schema (`grindworks_memory`) and tables on first run. You only need:
+The server creates its schema (`cliwant_memory`) and tables on first run. You only need:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -230,8 +230,8 @@ Run on whatever Postgres you already use — the server lives in its own schema 
 ## 6. Uninstall
 
 ```bash
-npm uninstall -g @grindworks/mcp-memory-tiers
-rm -rf ~/.grindworks   # remove local SQLite store
+npm uninstall -g @cliwant/mcp-memory-tiers
+rm -rf ~/.cliwant   # remove local SQLite store
 ```
 
 Then remove the `mcpServers.memory-tiers` block from your host config.

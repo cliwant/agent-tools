@@ -5,14 +5,14 @@
  * provider from env, wires them up, and connects to stdio.
  *
  * Env knobs:
- *   GRINDWORKS_STORE         "sqlite" (default) | "postgres"
- *   GRINDWORKS_MEMORY_DB     SQLite file path (sqlite store only)
+ *   CLIWANT_STORE         "sqlite" (default) | "postgres"
+ *   CLIWANT_MEMORY_DB     SQLite file path (sqlite store only)
  *   DATABASE_URL             Postgres connection string (postgres store)
- *   GRINDWORKS_SCHEMA        Postgres schema name (default grindworks_memory)
- *   GRINDWORKS_EMBEDDING     "null" (default) | "openai"
- *   OPENAI_API_KEY           Required when GRINDWORKS_EMBEDDING=openai
+ *   CLIWANT_SCHEMA        Postgres schema name (default cliwant_memory)
+ *   CLIWANT_EMBEDDING     "null" (default) | "openai"
+ *   OPENAI_API_KEY           Required when CLIWANT_EMBEDDING=openai
  *   OPENAI_BASE_URL          OpenAI-compatible base URL (defaults to api.openai.com)
- *   GRINDWORKS_EMBED_DIMS    Embedding dim (default 1024)
+ *   CLIWANT_EMBED_DIMS    Embedding dim (default 1024)
  */
 
 import {
@@ -24,15 +24,15 @@ import {
 } from "../dist/index.js";
 
 const store = (() => {
-  const kind = (process.env.GRINDWORKS_STORE ?? "sqlite").toLowerCase();
+  const kind = (process.env.CLIWANT_STORE ?? "sqlite").toLowerCase();
   if (kind === "postgres") return new PostgresStore({});
   return new SqliteStore({});
 })();
 
 const embedding = (() => {
-  const kind = (process.env.GRINDWORKS_EMBEDDING ?? "null").toLowerCase();
+  const kind = (process.env.CLIWANT_EMBEDDING ?? "null").toLowerCase();
   if (kind === "openai") {
-    const dims = Number(process.env.GRINDWORKS_EMBED_DIMS ?? "1024");
+    const dims = Number(process.env.CLIWANT_EMBED_DIMS ?? "1024");
     return new OpenAIEmbeddingProvider({ dims });
   }
   return new NullEmbeddingProvider();
@@ -43,7 +43,7 @@ const server = new MemoryTiersServer({ store, embedding });
 server.connectStdio().catch((err) => {
   // MCP hosts route stderr to their log surface; we never write
   // diagnostic noise to stdout because that's the JSON-RPC channel.
-  console.error(`[grindworks-memory-tiers] startup failed: ${err?.message ?? err}`);
+  console.error(`[cliwant-memory-tiers] startup failed: ${err?.message ?? err}`);
   process.exit(1);
 });
 

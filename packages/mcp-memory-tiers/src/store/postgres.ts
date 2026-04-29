@@ -3,12 +3,12 @@
  * past ~10K entries per topic or wants multi-process write
  * concurrency.
  *
- * Schema lives in its own `grindworks_memory` schema so it can sit
+ * Schema lives in its own `cliwant_memory` schema so it can sit
  * alongside an existing app DB without name collisions:
  *
  *   CREATE EXTENSION IF NOT EXISTS vector;
- *   CREATE SCHEMA IF NOT EXISTS grindworks_memory;
- *   CREATE TABLE grindworks_memory.entries (
+ *   CREATE SCHEMA IF NOT EXISTS cliwant_memory;
+ *   CREATE TABLE cliwant_memory.entries (
  *     id           UUID PRIMARY KEY,
  *     topic        TEXT NOT NULL,
  *     tier         TEXT NOT NULL,
@@ -18,7 +18,7 @@
  *     pinned       BOOLEAN NOT NULL DEFAULT FALSE,
  *     created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
  *     updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
- *     embedding    grindworks_memory.vector(1024)
+ *     embedding    cliwant_memory.vector(1024)
  *   );
  *
  * Vector retrieval uses `<=>` (cosine distance) with an HNSW index.
@@ -45,7 +45,7 @@ import type {
 export interface PostgresStoreConfig {
   /** Postgres connection string. Falls back to DATABASE_URL env. */
   connectionString?: string;
-  /** Schema name. Defaults to `grindworks_memory`. */
+  /** Schema name. Defaults to `cliwant_memory`. */
   schema?: string;
   /** Embedding dim. Must match the EmbeddingProvider in use.
    *  Defaults to 1024. */
@@ -75,7 +75,7 @@ export class PostgresStore implements MemoryStore {
         "PostgresStore requires a connectionString or DATABASE_URL env",
       );
     }
-    this.schema = config.schema ?? "grindworks_memory";
+    this.schema = config.schema ?? "cliwant_memory";
     this.embeddingDims = config.embeddingDims ?? 1024;
     this.autoMigrate = config.autoMigrate ?? true;
   }

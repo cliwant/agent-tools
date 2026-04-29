@@ -3,9 +3,9 @@
  * configure anything — gives a working server with zero ops effort.
  *
  * Design notes:
- *   - The DB file lives at `~/.grindworks/memory.db` by default. The
+ *   - The DB file lives at `~/.cliwant/memory.db` by default. The
  *     host can override via `SqliteStore({ filePath: ... })` or the
- *     env var `GRINDWORKS_MEMORY_DB`.
+ *     env var `CLIWANT_MEMORY_DB`.
  *   - We use better-sqlite3 (synchronous, single-process). MCP servers
  *     are stdio-based one-process-per-host so the sync API is fine
  *     and avoids the open-file/race headaches `sqlite` (async) brings.
@@ -34,10 +34,10 @@ import type {
   WorkingSetSnapshot,
 } from "./types.js";
 
-const DEFAULT_DB_PATH = join(homedir(), ".grindworks", "memory.db");
+const DEFAULT_DB_PATH = join(homedir(), ".cliwant", "memory.db");
 
 export interface SqliteStoreConfig {
-  /** Path to the .db file. Defaults to `~/.grindworks/memory.db`. */
+  /** Path to the .db file. Defaults to `~/.cliwant/memory.db`. */
   filePath?: string;
   /** When true, ALTER TABLE migrations run on initialize(). Default
    *  true — turn off only if the host wants to manage schema itself
@@ -54,7 +54,7 @@ export class SqliteStore implements MemoryStore {
   constructor(config: SqliteStoreConfig = {}) {
     this.filePath =
       config.filePath ??
-      process.env.GRINDWORKS_MEMORY_DB?.trim() ??
+      process.env.CLIWANT_MEMORY_DB?.trim() ??
       DEFAULT_DB_PATH;
     this.autoMigrate = config.autoMigrate ?? true;
     const dir = dirname(this.filePath);

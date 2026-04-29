@@ -39,7 +39,7 @@ export interface ServerConfig {
   store: MemoryStore;
   embedding?: EmbeddingProvider;
   /** Server name advertised to MCP hosts. Defaults to
-   *  "grindworks-memory-tiers". */
+   *  "cliwant-memory-tiers". */
   name?: string;
   version?: string;
 }
@@ -167,7 +167,7 @@ export class MemoryTiersServer {
     this.embedding = config.embedding ?? new NullEmbeddingProvider();
     this.server = new Server(
       {
-        name: config.name ?? "grindworks-memory-tiers",
+        name: config.name ?? "cliwant-memory-tiers",
         version: config.version ?? "0.1.0",
       },
       { capabilities: { tools: {} } },

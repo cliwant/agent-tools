@@ -1,11 +1,11 @@
 ---
-name: grindworks-memory-tiers
-description: Three-tier persistent memory (digest / working-set / long-term vector) for any Claude / Codex / Gemini session. Records the user's preferences, decisions, and project facts so they survive across sessions. Backed by the @grindworks/mcp-memory-tiers MCP server. Triggers on phrases like "remember this", "what did we decide about", "기억해줘", "覚えておいて", or whenever Claude needs persistent memory beyond the current session.
+name: cliwant-memory-tiers
+description: Three-tier persistent memory (digest / working-set / long-term vector) for any Claude / Codex / Gemini session. Records the user's preferences, decisions, and project facts so they survive across sessions. Backed by the @cliwant/mcp-memory-tiers MCP server. Triggers on phrases like "remember this", "what did we decide about", "기억해줘", "覚えておいて", or whenever Claude needs persistent memory beyond the current session.
 ---
 
-# grindworks-memory-tiers
+# cliwant-memory-tiers
 
-A Claude Code skill that wraps the `@grindworks/mcp-memory-tiers` Model Context Protocol server. Provides three-tier persistent memory (digest / working-set / long-term) accessible from any Claude / Codex / Gemini session.
+A Claude Code skill that wraps the `@cliwant/mcp-memory-tiers` Model Context Protocol server. Provides three-tier persistent memory (digest / working-set / long-term) accessible from any Claude / Codex / Gemini session.
 
 ## When to use this skill
 
@@ -21,7 +21,7 @@ Do not use this skill for trivia or facts that are common knowledge — only for
 
 ## Prerequisite: install the MCP server
 
-The skill calls into MCP tools provided by `@grindworks/mcp-memory-tiers`. Make sure the MCP server is configured in your host (Claude Desktop, Claude Code, Codex CLI, Gemini CLI, Cursor, Cline, etc.).
+The skill calls into MCP tools provided by `@cliwant/mcp-memory-tiers`. Make sure the MCP server is configured in your host (Claude Desktop, Claude Code, Codex CLI, Gemini CLI, Cursor, Cline, etc.).
 
 ### Quick install (Claude Desktop / Claude Code)
 
@@ -32,9 +32,9 @@ Add to `~/.claude/claude_desktop_config.json` (macOS / Linux) or `%APPDATA%\Clau
   "mcpServers": {
     "memory-tiers": {
       "command": "npx",
-      "args": ["-y", "@grindworks/mcp-memory-tiers"],
+      "args": ["-y", "@cliwant/mcp-memory-tiers"],
       "env": {
-        "GRINDWORKS_EMBEDDING": "openai",
+        "CLIWANT_EMBEDDING": "openai",
         "OPENAI_API_KEY": "sk-..."
       }
     }
@@ -154,10 +154,10 @@ This skill responds to memory-related triggers in English, Korean (한국어), a
 
 ## Privacy
 
-- All memory lives on the user's machine by default (`~/.grindworks/memory.db`).
-- Postgres mode points at the user's own DB — nothing is sent to grindworks servers.
+- All memory lives on the user's machine by default (`~/.cliwant/memory.db`).
+- Postgres mode points at the user's own DB — nothing is sent to cliwant servers.
 - Topic isolation is enforced at the storage layer; cross-topic queries don't exist in the API.
 
 ## License
 
-MIT — same as the underlying npm package. See [grindworks-mcp-memory-tiers](https://github.com/seungdo-keum/grindworks-mcp-memory-tiers).
+MIT — same as the underlying npm package. See [@cliwant/mcp-memory-tiers](https://github.com/cliwant/agent-tools).

@@ -1,4 +1,4 @@
-# @grindworks/mcp-approval-queue
+# @cliwant/mcp-approval-queue
 
 > 🚧 **Status: design draft** — schema locked, implementation pending.
 >
@@ -48,7 +48,7 @@ Every agent that ships to humans (email drafters, codebase committers, financial
 
 ## Status
 
-Schema locked, MCP tool surface drafted. Implementation tracked under [grindworks-mcp-approval-queue#1](https://github.com/seungdo-keum/grindworks-mcp-approval-queue/issues/1).
+Schema locked, MCP tool surface drafted. Implementation tracked under [agent-tools#1](https://github.com/cliwant/agent-tools/issues/1).
 
 ## License
 

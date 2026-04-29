@@ -1,4 +1,4 @@
-# @grindworks/mcp-memory-tiers
+# @cliwant/mcp-memory-tiers
 
 > Three-tier persistent memory (digest / working-set / long-term vector) for any LLM agent — exposed as a **Model Context Protocol** server. Drop-in compatible with Claude (Desktop / Code), Codex CLI, Gemini CLI, Cursor, Cline, and any other MCP-aware host.
 
@@ -13,7 +13,7 @@ Every coding / chat / agent assistant has the same recall problem:
 - "What was the API key naming convention again?" — repeated every Monday.
 - Each new chat session starts from zero, even when you've spent hours teaching it your conventions.
 
-`@grindworks/mcp-memory-tiers` gives any MCP-aware host a stable, three-tier persistent memory. The model writes facts via tool calls and reads them back when it needs them — no app-specific glue code.
+`@cliwant/mcp-memory-tiers` gives any MCP-aware host a stable, three-tier persistent memory. The model writes facts via tool calls and reads them back when it needs them — no app-specific glue code.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -32,7 +32,7 @@ Every coding / chat / agent assistant has the same recall problem:
 
 - **One stdio binary** (`mcp-memory-tiers`) that any MCP host can launch.
 - **Eight tools**: `store_context`, `retrieve_relevant`, `get_digest`, `set_active_digest`, `get_working_set`, `update_context`, `delete_context`, `get_context`.
-- **Two storage backends**: SQLite (zero-config default — `~/.grindworks/memory.db`) and Postgres + pgvector (recommended past ~10K entries per topic).
+- **Two storage backends**: SQLite (zero-config default — `~/.cliwant/memory.db`) and Postgres + pgvector (recommended past ~10K entries per topic).
 - **Pluggable embeddings**: ships with a no-op default (keyword-only retrieval) and an OpenAI-compatible provider for `text-embedding-3-small`.
 - **Strict topic isolation**: every entry is partitioned by `topic` (your user id, client id, project id, session id — your call). Cross-topic leakage is impossible by API construction.
 
@@ -40,10 +40,10 @@ Every coding / chat / agent assistant has the same recall problem:
 
 ```bash
 # Global install (Windows + macOS + Linux, Node 20+ required)
-npm install -g @grindworks/mcp-memory-tiers
+npm install -g @cliwant/mcp-memory-tiers
 
 # Or run with no install:
-npx @grindworks/mcp-memory-tiers
+npx @cliwant/mcp-memory-tiers
 ```
 
 Then wire it into your MCP host. Examples:
@@ -57,9 +57,9 @@ Then wire it into your MCP host. Examples:
   "mcpServers": {
     "memory-tiers": {
       "command": "npx",
-      "args": ["-y", "@grindworks/mcp-memory-tiers"],
+      "args": ["-y", "@cliwant/mcp-memory-tiers"],
       "env": {
-        "GRINDWORKS_EMBEDDING": "openai",
+        "CLIWANT_EMBEDDING": "openai",
         "OPENAI_API_KEY": "sk-..."
       }
     }
@@ -74,8 +74,8 @@ Then wire it into your MCP host. Examples:
 ```toml
 [mcp_servers.memory-tiers]
 command = "npx"
-args = ["-y", "@grindworks/mcp-memory-tiers"]
-env = { GRINDWORKS_EMBEDDING = "openai", OPENAI_API_KEY = "sk-..." }
+args = ["-y", "@cliwant/mcp-memory-tiers"]
+env = { CLIWANT_EMBEDDING = "openai", OPENAI_API_KEY = "sk-..." }
 ```
 
 ### Gemini CLI
@@ -87,7 +87,7 @@ env = { GRINDWORKS_EMBEDDING = "openai", OPENAI_API_KEY = "sk-..." }
   "mcpServers": {
     "memory-tiers": {
       "command": "npx",
-      "args": ["-y", "@grindworks/mcp-memory-tiers"]
+      "args": ["-y", "@cliwant/mcp-memory-tiers"]
     }
   }
 }
@@ -116,14 +116,14 @@ Full schemas are advertised by the server via `tools/list` — your host shows t
 
 | Env var | Default | Description |
 |---------|---------|-------------|
-| `GRINDWORKS_STORE` | `sqlite` | `sqlite` or `postgres`. |
-| `GRINDWORKS_MEMORY_DB` | `~/.grindworks/memory.db` | SQLite file path. |
+| `CLIWANT_STORE` | `sqlite` | `sqlite` or `postgres`. |
+| `CLIWANT_MEMORY_DB` | `~/.cliwant/memory.db` | SQLite file path. |
 | `DATABASE_URL` | — | Postgres connection string (postgres store only). |
-| `GRINDWORKS_SCHEMA` | `grindworks_memory` | Postgres schema name. |
-| `GRINDWORKS_EMBEDDING` | `null` | `null` (keyword-only) or `openai`. |
+| `CLIWANT_SCHEMA` | `cliwant_memory` | Postgres schema name. |
+| `CLIWANT_EMBEDDING` | `null` | `null` (keyword-only) or `openai`. |
 | `OPENAI_API_KEY` | — | Required when embedding=`openai`. |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Override for OpenRouter / Together / self-hosted. |
-| `GRINDWORKS_EMBED_DIMS` | `1024` | Embedding dimension (must match the store column). |
+| `CLIWANT_EMBED_DIMS` | `1024` | Embedding dimension (must match the store column). |
 
 ## Postgres setup
 
@@ -138,9 +138,9 @@ CREATE EXTENSION IF NOT EXISTS vector;
 Then:
 
 ```bash
-GRINDWORKS_STORE=postgres \
+CLIWANT_STORE=postgres \
 DATABASE_URL=postgresql://user:pw@host:5432/db \
-GRINDWORKS_EMBEDDING=openai \
+CLIWANT_EMBEDDING=openai \
 OPENAI_API_KEY=sk-... \
 mcp-memory-tiers
 ```
@@ -158,7 +158,7 @@ import {
   MemoryTiersServer,
   SqliteStore,
   OpenAIEmbeddingProvider,
-} from "@grindworks/mcp-memory-tiers";
+} from "@cliwant/mcp-memory-tiers";
 
 const store = new SqliteStore({ filePath: "./local.db" });
 const embedding = new OpenAIEmbeddingProvider({ apiKey: process.env.OPENAI_API_KEY! });
@@ -199,4 +199,4 @@ MIT — see [LICENSE](LICENSE).
 
 ## Built by
 
-[grindworks](https://github.com/grindworks-org) — open-source primitives for AI-native applications.
+[cliwant](https://github.com/cliwant) — open-source primitives for AI-native applications.
