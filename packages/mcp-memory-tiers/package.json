@@ -1,0 +1,67 @@
+{
+  "name": "@grindworks/mcp-memory-tiers",
+  "version": "0.1.0",
+  "description": "Three-tier persistent memory (digest / working-set / vector) for any LLM agent — exposed as a Model Context Protocol server. Works with Claude, GPT, Gemini, Codex.",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mcp-memory-tiers": "./bin/mcp-memory-tiers.mjs"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "README.ko.md",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "start": "node bin/mcp-memory-tiers.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "better-sqlite3": "^11.3.0",
+    "zod": "^3.23.8"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.7.0",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "memory",
+    "agent",
+    "claude",
+    "openai",
+    "gemini",
+    "codex",
+    "rag",
+    "vector-store"
+  ],
+  "homepage": "https://github.com/seungdo-keum/grindworks-mcp-memory-tiers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seungdo-keum/grindworks-mcp-memory-tiers.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
