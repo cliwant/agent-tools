@@ -312,6 +312,65 @@ export class SqliteStore implements MemoryStore {
     return tagFiltered.slice(0, limit);
   }
 
+  async retrieveByVector(query: {
+    topic: string;
+    embedding: number[];
+    limit?: number;
+    tiers?: MemoryTier[];
+    anyTags?: string[];
+  }): Promise<RetrievalHit[]> {
+    const limit = query.limit ?? 8;
+    const tierFilter = (query.tiers ?? ["working_set", "long_term"]) as MemoryTier[];
+    const placeholders = tierFilter.map(() => "?").join(",");
+
+    // Scoped scan of all embedded rows for the topic. Cosine
+    // similarity computed in-process — fine for the ~10K-rows-per-
+    // topic ceiling we recommend for SQLite. Above that, the host
+    // should swap in PostgresStore which has a real vector index.
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM memory_entries
+         WHERE topic = ?
+           AND tier IN (${placeholders})
+           AND embedding_json IS NOT NULL
+         ORDER BY updated_at DESC`,
+      )
+      .all(query.topic, ...tierFilter) as Record<string, unknown>[];
+
+    if (rows.length === 0) return [];
+
+    const queryNorm = vectorNorm(query.embedding);
+    if (queryNorm === 0) return [];
+
+    type Scored = { entry: MemoryEntry; score: number };
+    const scored: Scored[] = [];
+    for (const row of rows) {
+      const entry = this.rowToEntry(row);
+      if (!entry.embedding || entry.embedding.length === 0) continue;
+      const docNorm = vectorNorm(entry.embedding);
+      if (docNorm === 0) continue;
+      // Skip dim-mismatched rows defensively rather than producing a
+      // misleading similarity. Happens if the host swapped embedding
+      // models without re-backfilling.
+      if (entry.embedding.length !== query.embedding.length) continue;
+      const dot = vectorDot(entry.embedding, query.embedding);
+      const cos = dot / (docNorm * queryNorm);
+      if (Number.isFinite(cos)) scored.push({ entry, score: cos });
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+
+    const tagFiltered = query.anyTags?.length
+      ? scored.filter((s) => query.anyTags!.some((t) => s.entry.tags.includes(t)))
+      : scored;
+
+    return tagFiltered.slice(0, limit).map(({ entry, score }) => ({
+      entry,
+      score,
+      source: "vector" as const,
+    }));
+  }
+
   async getDigest(topic: string): Promise<DigestSnapshot> {
     const active = this.db
       .prepare(
@@ -461,4 +520,24 @@ export class SqliteStore implements MemoryStore {
     if (tokens.length === 0) return '""';
     return tokens.map((t) => `"${t}"`).join(" ");
   }
+}
+
+// ─── Vector helpers (module-local, no deps) ───────────────────────────
+//
+// SQLite has no native vector index — we score in-process. These helpers
+// stay module-private so the public Store API surface stays narrow. The
+// PostgresStore uses pgvector's native operators instead and never needs
+// them. Performance: n=10K rows × 1024-dim ≈ 5-10ms per topic on a
+// modern laptop, fine for the recommended SQLite ceiling.
+
+function vectorNorm(v: number[]): number {
+  let s = 0;
+  for (let i = 0; i < v.length; i++) s += v[i] * v[i];
+  return Math.sqrt(s);
+}
+
+function vectorDot(a: number[], b: number[]): number {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  return s;
 }

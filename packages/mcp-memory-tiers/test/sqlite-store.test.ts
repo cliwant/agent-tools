@@ -194,6 +194,66 @@ describe("SqliteStore — three-tier behavior", () => {
     expect(fresh!.pinned).toBe(true);
   });
 
+  test("retrieveByVector — cosine ranks the closest embedding first", async () => {
+    const topic = "vec/test";
+    // Hand-crafted embeddings, pre-normalized.
+    // queryVec ≈ docA (closest), then docB, then docC (orthogonal).
+    const queryVec = [1, 0, 0, 0];
+    const docA = [0.99, 0.1, 0.05, 0];
+    const docB = [0.6, 0.6, 0.5, 0];
+    const docC = [0, 1, 0, 0];
+
+    await store.insert({
+      topic, tier: "long_term", content: "doc A — most relevant",
+      tags: [], pinned: false, embedding: docA,
+    });
+    await store.insert({
+      topic, tier: "long_term", content: "doc B — middling",
+      tags: [], pinned: false, embedding: docB,
+    });
+    await store.insert({
+      topic, tier: "long_term", content: "doc C — orthogonal",
+      tags: [], pinned: false, embedding: docC,
+    });
+
+    const hits = await store.retrieveByVector({
+      topic, embedding: queryVec, limit: 3,
+    });
+
+    expect(hits.length).toBe(3);
+    expect(hits[0].entry.content).toContain("doc A");
+    expect(hits[1].entry.content).toContain("doc B");
+    expect(hits[2].entry.content).toContain("doc C");
+    expect(hits.every((h) => h.source === "vector")).toBe(true);
+    expect(hits[0].score).toBeGreaterThan(hits[1].score);
+    expect(hits[1].score).toBeGreaterThan(hits[2].score);
+    expect(hits[2].score).toBeLessThan(0.1); // orthogonal → near-zero
+  });
+
+  test("retrieveByVector — skips dim-mismatched rows defensively", async () => {
+    const topic = "vec/dim-mismatch";
+    await store.insert({
+      topic, tier: "long_term", content: "5-dim wrong size",
+      tags: [], pinned: false, embedding: [1, 0, 0, 0, 0],
+    });
+    await store.insert({
+      topic, tier: "long_term", content: "4-dim correct",
+      tags: [], pinned: false, embedding: [1, 0, 0, 0],
+    });
+    const hits = await store.retrieveByVector({
+      topic, embedding: [1, 0, 0, 0], limit: 5,
+    });
+    expect(hits.length).toBe(1);
+    expect(hits[0].entry.content).toContain("4-dim correct");
+  });
+
+  test("retrieveByVector — empty corpus returns []", async () => {
+    const hits = await store.retrieveByVector({
+      topic: "vec/empty", embedding: [1, 0, 0, 0], limit: 5,
+    });
+    expect(hits).toEqual([]);
+  });
+
   test("delete — removes the row and search no longer returns it", async () => {
     const e = await store.insert({
       topic: "del",

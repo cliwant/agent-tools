@@ -289,6 +289,48 @@ export class PostgresStore implements MemoryStore {
     return filtered.slice(0, limit);
   }
 
+  async retrieveByVector(query: {
+    topic: string;
+    embedding: number[];
+    limit?: number;
+    tiers?: MemoryTier[];
+    anyTags?: string[];
+  }): Promise<RetrievalHit[]> {
+    if (!this.pool) throw new Error("not initialized");
+    const limit = query.limit ?? 8;
+    const tiers = (query.tiers ?? ["working_set", "long_term"]) as MemoryTier[];
+    const literal = toVectorLiteral(query.embedding);
+
+    // pgvector's <=> is cosine *distance* (0 = identical, 2 = opposite).
+    // We invert to similarity (1 - distance) for caller-friendly scoring
+    // — higher = better, matching SqliteStore's score scale.
+    const r = await this.pool.query(
+      `SELECT *,
+              1 - (embedding <=> $1::vector) AS similarity
+       FROM ${ident(this.schema)}.entries
+       WHERE topic = $2
+         AND tier = ANY($3)
+         AND embedding IS NOT NULL
+       ORDER BY embedding <=> $1::vector
+       LIMIT $4`,
+      [literal, query.topic, tiers, limit * 2],
+    );
+
+    const hits: RetrievalHit[] = r.rows.map((row) => ({
+      entry: rowToEntry(row),
+      score: Number(row.similarity ?? 0),
+      source: "vector" as const,
+    }));
+
+    const tagFiltered = query.anyTags?.length
+      ? hits.filter((h) =>
+          query.anyTags!.some((t) => h.entry.tags.includes(t)),
+        )
+      : hits;
+
+    return tagFiltered.slice(0, limit);
+  }
+
   async getDigest(topic: string): Promise<DigestSnapshot> {
     if (!this.pool) throw new Error("not initialized");
     const active = await this.pool.query(

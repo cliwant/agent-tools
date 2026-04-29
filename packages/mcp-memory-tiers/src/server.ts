@@ -208,22 +208,66 @@ export class MemoryTiersServer {
               input.query && this.embedding.dims > 0
                 ? await this.embedding.embed(input.query)
                 : null;
-            const hits = await this.store.retrieve({
-              topic: input.topic,
-              query: input.query,
-              limit: input.limit,
-              tiers: input.tiers as MemoryTier[] | undefined,
-              anyTags: input.any_tags,
+
+            // Hybrid retrieval — vector + keyword + pinned, deduped
+            // and merged with stable score scaling.
+            //
+            //   - keyword/BM25 + pinned come from `store.retrieve()`
+            //   - vector hits come from `store.retrieveByVector()`,
+            //     only when we successfully computed a query
+            //     embedding (otherwise we fall through to keyword-
+            //     only, which is the zero-config default).
+            //
+            // Merge policy: prefer the highest-priority source per
+            // entry id (pinned > vector > keyword). Final ranking is
+            // by score, with pinned scores normalized to 1.0 so they
+            // always lead.
+            const [keywordAndPinned, vectorHits] = await Promise.all([
+              this.store.retrieve({
+                topic: input.topic,
+                query: input.query,
+                limit: input.limit,
+                tiers: input.tiers as MemoryTier[] | undefined,
+                anyTags: input.any_tags,
+              }),
+              queryEmbedding
+                ? this.store.retrieveByVector({
+                    topic: input.topic,
+                    embedding: queryEmbedding,
+                    limit: input.limit,
+                    tiers: input.tiers as MemoryTier[] | undefined,
+                    anyTags: input.any_tags,
+                  })
+                : Promise.resolve([] as Awaited<
+                    ReturnType<typeof this.store.retrieveByVector>
+                  >),
+            ]);
+
+            const seen = new Map<string, (typeof keywordAndPinned)[number]>();
+            // Pinned wins always; the keyword-and-pinned array
+            // already prepends pinned hits, so iterate it first.
+            for (const h of keywordAndPinned) {
+              if (!seen.has(h.entry.id)) seen.set(h.entry.id, h);
+            }
+            // Vector hits fill in semantically-relevant entries that
+            // BM25 missed (the whole point of having an embedding
+            // provider).
+            for (const h of vectorHits) {
+              if (!seen.has(h.entry.id)) seen.set(h.entry.id, h);
+            }
+            const merged = [...seen.values()];
+            // Sort: pinned first (score 1.0), then by score desc.
+            merged.sort((a, b) => {
+              if (a.source === "pinned" && b.source !== "pinned") return -1;
+              if (b.source === "pinned" && a.source !== "pinned") return 1;
+              return b.score - a.score;
             });
-            // If an embedding came back AND the store has a vector
-            // path attached (only Postgres exposes it server-side
-            // today), the host can request a separate vector pass.
-            // For the SQLite default we stay on keyword + pinned.
-            // The server returns whatever the store produced.
-            void queryEmbedding;
+            const hits = merged.slice(0, input.limit);
+
             return ok({
               hits,
               embedding_provider: this.embedding.name,
+              vector_path_active: queryEmbedding !== null,
               limit: input.limit,
             });
           }

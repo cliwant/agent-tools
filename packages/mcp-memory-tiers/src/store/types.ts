@@ -120,6 +120,31 @@ export interface MemoryStore {
    *  exists) + keyword fallback, deduplicated. */
   retrieve(query: RetrievalQuery): Promise<RetrievalHit[]>;
 
+  /**
+   * Vector-only retrieval. Called by `MemoryTiersServer.retrieve_relevant`
+   * AFTER it computed a query embedding via the configured
+   * `EmbeddingProvider`. Cosine-similarity ranked, scoped to topic +
+   * tier filter. Returns at most `limit` rows; an empty array is the
+   * correct response when the corpus has no embeddings.
+   *
+   * Implementations:
+   *   - SqliteStore: in-process scan of NOT NULL embedding rows + cosine
+   *     dot product. Indexed by topic so the scan is bounded.
+   *   - PostgresStore: native pgvector cosine `<=>` operator with HNSW
+   *     index when available, ivfflat otherwise.
+   *
+   * The keyword/BM25 path stays in `retrieve()`; this method exists so
+   * the server can fan out (vector + keyword + pinned) and merge with
+   * a stable score scale.
+   */
+  retrieveByVector(query: {
+    topic: string;
+    embedding: number[];
+    limit?: number;
+    tiers?: MemoryTier[];
+    anyTags?: string[];
+  }): Promise<RetrievalHit[]>;
+
   /** Read the most recent digest entry for the topic. */
   getDigest(topic: string): Promise<DigestSnapshot>;
 
