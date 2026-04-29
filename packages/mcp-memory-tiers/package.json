@@ -27,6 +27,7 @@
     "start": "node bin/mcp-memory-tiers.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "prepare": "npm run build",
     "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
